@@ -3,9 +3,10 @@ import Link from "next/link";
 import "./globals.css";
 import { auth, signOut } from "@/lib/auth";
 import { RoleNav } from "@/components/nav";
+import { Logo } from "@/components/logo";
 
 export const metadata: Metadata = {
-  title: "PrepMatch",
+  title: "Rootlist",
   description: "Match your prep list to Baltimore-area farms and food hubs.",
 };
 
@@ -18,8 +19,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen bg-cream text-bark antialiased">
         <header className="border-b border-sand bg-white/70">
           <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-            <Link href="/" className="text-xl font-bold text-leaf">
-              PrepMatch
+            <Link href="/" aria-label="Rootlist home">
+              <Logo />
             </Link>
             {session?.user ? (
               <div className="flex items-center gap-3 text-sm">

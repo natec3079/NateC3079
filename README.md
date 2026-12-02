@@ -1,4 +1,4 @@
-# PrepMatch
+# Rootlist
 
 A sourcing tool for Baltimore restaurants. A chef pastes a prep list and sees, for each item, which
 local farms and food hubs can supply it this week, at what price and distance, with a plain-English

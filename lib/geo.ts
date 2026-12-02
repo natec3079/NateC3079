@@ -33,7 +33,7 @@ export async function geocodeAddress(
   try {
     const res = await throttled(() => fetch(url, {
       headers: {
-        "User-Agent": process.env.NOMINATIM_USER_AGENT ?? "PrepMatch-MVP/0.1",
+        "User-Agent": process.env.NOMINATIM_USER_AGENT ?? "Rootlist-MVP/0.1",
         Accept: "application/json",
       },
       signal: AbortSignal.timeout(8000),

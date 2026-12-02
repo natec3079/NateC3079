@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 
-const from = process.env.EMAIL_FROM ?? "PrepMatch <onboarding@resend.dev>";
+const from = process.env.EMAIL_FROM ?? "Rootlist <onboarding@resend.dev>";
 
 let resend: Resend | null = null;
 function client(): Resend | null {
@@ -43,8 +43,8 @@ function escapeAddress(s: string): string {
 }
 
 export async function sendMagicLink(to: string, url: string) {
-  const subject = "Sign in to PrepMatch";
-  const text = `Sign in to PrepMatch:\n\n${url}\n\nThis link expires soon. If you didn't request it, ignore this email.`;
-  const html = `<p>Sign in to PrepMatch:</p><p><a href="${url}">Sign in</a></p><p>If you didn't request this, ignore this email.</p>`;
+  const subject = "Sign in to Rootlist";
+  const text = `Sign in to Rootlist:\n\n${url}\n\nThis link expires soon. If you didn't request it, ignore this email.`;
+  const html = `<p>Sign in to Rootlist:</p><p><a href="${url}">Sign in</a></p><p>If you didn't request this, ignore this email.</p>`;
   await sendEmail(to, subject, html, text);
 }

@@ -5,7 +5,7 @@
  *   -> supplier accepts -> chef sees it; plus supplier posting, CSV import, and every admin page.
  *
  * Usage: npm run build && npm start > server.log 2>&1   (RESEND_API_KEY unset, ADMIN_EMAILS=admin@example.com)
- *        PREPMATCH_SERVER_LOG=./server.log node tests/e2e/flow.js
+ *        ROOTLIST_SERVER_LOG=./server.log node tests/e2e/flow.js
  * Magic links are read from the server log, where dev emails are printed.
  */
 const { chromium } = require("playwright");
@@ -13,9 +13,9 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const LOG = process.env.PREPMATCH_SERVER_LOG;
-const BASE = process.env.PREPMATCH_BASE_URL ?? "http://localhost:3000";
-if (!LOG) throw new Error("Set PREPMATCH_SERVER_LOG to the server log file");
+const LOG = process.env.ROOTLIST_SERVER_LOG;
+const BASE = process.env.ROOTLIST_BASE_URL ?? "http://localhost:3000";
+if (!LOG) throw new Error("Set ROOTLIST_SERVER_LOG to the server log file");
 
 // Demo supplier emails follow the seed order (prisma/seed.ts).
 const SUPPLIER_EMAILS = {
@@ -91,7 +91,7 @@ const noHorizontalScroll = (page) => page.evaluate(() => document.documentElemen
   check("explanations mention harvest day", /harvested|ready/i.test(resultsText));
   check("request button disabled while restaurant is pending", await chef.getByRole("button", { name: "Request order" }).isDisabled());
   check("results page fits a phone screen", await noHorizontalScroll(chef));
-  await chef.screenshot({ path: path.join(os.tmpdir(), "prepmatch-results-mobile.png"), fullPage: true });
+  await chef.screenshot({ path: path.join(os.tmpdir(), "rootlist-results-mobile.png"), fullPage: true });
 
   // ---- Admin approves the restaurant ----
   const admin = await (await browser.newContext(phone)).newPage();

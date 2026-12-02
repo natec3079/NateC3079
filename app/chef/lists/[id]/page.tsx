@@ -269,7 +269,7 @@ export default async function ResultsPage({
         {isOwner && (
           <Card title="Request order">
             <p className="mb-3 text-sm text-bark/70">
-              We’ll send each supplier the checked items. They confirm with you directly; nothing is charged in PrepMatch.
+              We’ll send each supplier the checked items. They confirm with you directly; nothing is charged in Rootlist.
             </p>
             {!approved && (
               <div className="mb-3">

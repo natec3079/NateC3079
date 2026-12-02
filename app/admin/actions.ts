@@ -31,7 +31,7 @@ export async function setApproval(formData: FormData) {
   if (status !== "PENDING") {
     const approved = status === "APPROVED";
     const next = kind === "supplier" ? "post this week’s availability" : "send requests to suppliers";
-    const subject = approved ? `${record.name} is approved on PrepMatch` : `Update on ${record.name} at PrepMatch`;
+    const subject = approved ? `${record.name} is approved on Rootlist` : `Update on ${record.name} at Rootlist`;
     const link = appUrl("/dashboard");
     const text = approved
       ? `${record.name} is approved. You can now ${next}: ${link}`

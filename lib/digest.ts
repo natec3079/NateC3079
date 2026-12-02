@@ -90,7 +90,7 @@ ${[...groups.entries()]
   )
   .join("")}
 <p><a href="${matchLink}" style="color:#3f6b3a;font-weight:bold">Paste your prep list to match it →</a></p>
-<p style="font-size:12px;color:#7a6a5a">You get this because weekly emails are on in your PrepMatch profile. <a href="${settingsLink}">Turn them off</a>.</p>
+<p style="font-size:12px;color:#7a6a5a">You get this because weekly emails are on in your Rootlist profile. <a href="${settingsLink}">Turn them off</a>.</p>
 </div>`;
 
   return { to: restaurant.user.email, restaurantName: restaurant.name, subject, html, text, items };

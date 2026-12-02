@@ -1,5 +1,5 @@
 /**
- * Demo seed data for PrepMatch. ALL suppliers, restaurants, and prices are fictional.
+ * Demo seed data for Rootlist. ALL suppliers, restaurants, and prices are fictional.
  * Nothing here is scraped from or copied from any real business.
  * Re-running is safe: demo users (@example.com) are replaced, catalog is re-synced.
  */
