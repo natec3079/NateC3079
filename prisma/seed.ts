@@ -196,6 +196,12 @@ const LISTINGS: L[] = [
 // ---------- Seed runner ----------
 
 async function main() {
+  // Demo data must never be loaded into production. The seed deletes @example.com users first.
+  if (process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production") {
+    console.error("Refusing to run the demo seed in a production environment.");
+    process.exit(1);
+  }
+
   const weekStart = weekStartFor(new Date());
   console.log(`Seeding demo data for week of ${weekStart.toISOString().slice(0, 10)}…`);
 

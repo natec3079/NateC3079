@@ -342,3 +342,12 @@ model RequestLine {
   request Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
   listing Listing @relation(fields: [listingId], references: [id])
 }
+
+// ---------- Abuse protection ----------
+
+/// Fixed-window counters shared across server instances (used for magic-link sending).
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}

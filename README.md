@@ -47,10 +47,17 @@ Sign in with any of these addresses to get a magic link. Re-running `npm run db:
 | `npm run build` | Generate Prisma client and build for production |
 | `npm run db:migrate` | Create/apply a migration in development |
 | `npm run db:deploy` | Apply migrations in production (Vercel build step) |
-| `npm run db:seed` | Load demo data (idempotent) |
+| `npm run db:seed` | Load demo data (idempotent). Refuses to run when `NODE_ENV` or `VERCEL_ENV` is `production` |
 | `npm run db:studio` | Open Prisma Studio |
-| `npm test` | Run unit tests (added in step 4) |
+| `npm test` | Unit and integration tests (needs `DATABASE_URL` for the rate-limit tests) |
+| `npm run test:e2e` | Browser test of sign-in and profiles. Needs the app running and `PREPMATCH_SERVER_LOG` set to its log |
 | `npm run lint` | Lint |
+
+## Abuse protection
+
+- Magic-link emails: max 5 per address per hour, and 10 sign-in requests per IP per 15 minutes.
+  Counters live in the `RateLimit` table, so limits hold across serverless instances.
+- Limits return a generic "wait a few minutes" message in the sign-in form.
 
 ## Deploying to Vercel
 

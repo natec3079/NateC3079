@@ -3,6 +3,11 @@ import Email from "next-auth/providers/email";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/db";
 import { sendMagicLink } from "@/lib/email";
+import { consumeRateLimit } from "@/lib/rate-limit";
+
+// Per-email cap on magic-link emails: 5 per hour.
+const EMAIL_LIMIT = 5;
+const EMAIL_WINDOW_SEC = 60 * 60;
 
 const adminEmails = (process.env.ADMIN_EMAILS ?? "")
   .split(",")
@@ -19,6 +24,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       from: process.env.EMAIL_FROM,
       maxAge: 15 * 60, // magic link valid for 15 minutes
       sendVerificationRequest: async ({ identifier, url }) => {
+        const allowed = await consumeRateLimit(`email:${identifier.toLowerCase()}`, EMAIL_LIMIT, EMAIL_WINDOW_SEC);
+        if (!allowed) throw new Error("Too many sign-in emails requested for this address.");
         await sendMagicLink(identifier, url);
       },
     }),

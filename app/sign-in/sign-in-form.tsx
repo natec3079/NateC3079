@@ -18,13 +18,15 @@ export function SignInForm() {
     setError(null);
     setPending(true);
     // Auth.js emails the magic link and redirects to /sign-in/check-email.
-    const res = await signIn("email", { email, redirect: false, callbackUrl: "/dashboard" });
-    if (res?.error) {
-      setError("We couldn’t send the link. Please try again.");
+    try {
+      const res = await signIn("email", { email, redirect: false, callbackUrl: "/dashboard" });
+      if (!res || res.error) throw new Error("send failed");
+      window.location.href = res.url ?? "/sign-in/check-email";
+    } catch {
+      // Covers both delivery failures and rate limits (HTTP 429).
+      setError("We couldn’t send a link right now. Please wait a few minutes and try again.");
       setPending(false);
-      return;
     }
-    window.location.href = res?.url ?? "/sign-in/check-email";
   }
 
   return (
