@@ -1,16 +1,88 @@
-## Hi there 👋
+# PrepMatch
 
-<!--
-**natec3079/NateC3079** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Match a restaurant's prep list to Baltimore-area farms and food hubs that can supply it this week.
+Phase 1 is matching and discovery only. Ordering and payments come later.
 
-Here are some ideas to get you started:
+> **Status: Step 1 of 7 (setup, auth, roles, schema, seed data).** Supplier posting, catalog admin,
+> matching, and requests are built in later steps.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Stack
+
+- Next.js (App Router) + TypeScript + Tailwind
+- PostgreSQL + Prisma
+- Auth.js email magic link (database sessions), roles: `CHEF`, `SUPPLIER`, `ADMIN`
+- Email via Resend (logs to console when no API key is set)
+- Geocoding via OpenStreetMap Nominatim
+- LLM parsing behind a provider-agnostic interface (keyword fallback always on; wired up in step 4)
+
+## Local setup
+
+Requirements: Node 20+ and a PostgreSQL database.
+
+```bash
+npm install                       # also runs `prisma generate`
+cp .env.example .env              # then fill in DATABASE_URL and AUTH_SECRET
+npx prisma migrate dev            # create tables
+npm run db:seed                   # demo suppliers, restaurants, catalog, listings
+npm run dev                       # http://localhost:3000
+```
+
+Signing in: enter your email on `/sign-in`. Without `RESEND_API_KEY`, the magic link is printed to the
+server console, so you can open it directly. Emails in `ADMIN_EMAILS` become admins on first sign-in.
+
+Demo accounts (all `@example.com`, fictional):
+
+| Role | Emails |
+|---|---|
+| Chef | `chef1@example.com` … `chef10@example.com` |
+| Supplier | `supplier1@example.com` … `supplier8@example.com` |
+
+Sign in with any of these addresses to get a magic link. Re-running `npm run db:seed` resets demo data.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Generate Prisma client and build for production |
+| `npm run db:migrate` | Create/apply a migration in development |
+| `npm run db:deploy` | Apply migrations in production (Vercel build step) |
+| `npm run db:seed` | Load demo data (idempotent) |
+| `npm run db:studio` | Open Prisma Studio |
+| `npm test` | Run unit tests (added in step 4) |
+| `npm run lint` | Lint |
+
+## Deploying to Vercel
+
+1. Create a hosted Postgres database (Neon via the Vercel Marketplace is the planned option).
+2. Set the environment variables from `.env.example` in the Vercel project.
+3. Run `npm run db:deploy` against the production `DATABASE_URL` (or add it to the build command).
+4. Optionally run `npm run db:seed` once for demo data.
+
+## Data policy
+
+All suppliers, restaurants, prices, and listings in the seed are fictional and labeled "(Demo)".
+No data is collected from or copied from any real supplier's website. Real supplier data comes only
+from suppliers who sign up or from data entered manually with their permission.
+
+## Project layout
+
+```
+app/                 Routes (App Router): /, /sign-in, /onboarding, /chef, /supplier, /admin
+app/api/auth/        Auth.js route handler
+components/          Shared UI helpers
+lib/                 db client, auth config, email, geocoding, session guards, constants
+prisma/schema.prisma Data model
+prisma/seed.ts       Demo data
+types/               Auth.js type augmentation (role on session/user)
+```
+
+## Roadmap
+
+1. Setup, auth, roles, schema, seed data (done in this step)
+2. Supplier availability posting
+3. Canonical catalog and synonyms
+4. Prep list parsing and matching
+5. Results screen with ranking and explanations
+6. Request flow with email notifications
+7. Admin tools and reports
