@@ -52,7 +52,7 @@ async function signIn(page, email) {
   check("chef profile saved", true);
   const overflow = await chef.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   check("chef page has no horizontal scroll at 390px", !overflow);
-  await chef.screenshot({ path: "chef-mobile.png" });
+  await chef.screenshot({ path: require("path").join(require("os").tmpdir(), "prepmatch-chef-mobile.png") });
 
   // Chef cannot open supplier page
   await chef.goto(BASE + "/supplier");
