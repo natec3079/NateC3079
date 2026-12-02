@@ -9,10 +9,18 @@ function client(): Resend | null {
   return resend;
 }
 
-/** Sends an email via Resend. Without RESEND_API_KEY (local dev) it logs the message instead. */
+/**
+ * Demo accounts use @example.com, a reserved domain that can never receive mail.
+ * Their messages always go to the server log, so the demo stays usable after Resend is connected.
+ */
+function isDemoAddress(to: string): boolean {
+  return to.trim().toLowerCase().endsWith("@example.com");
+}
+
+/** Sends an email via Resend. Without RESEND_API_KEY (local dev), or for demo addresses, it logs the message instead. */
 export async function sendEmail(to: string, subject: string, html: string, text: string) {
   const r = client();
-  if (!r) {
+  if (!r || isDemoAddress(to)) {
     console.log(`[email:dev] to=${to} subject=${subject}\n${text}`);
     return;
   }
