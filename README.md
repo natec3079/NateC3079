@@ -107,10 +107,17 @@ radius check is skipped for that pair.
 
 ## Deploying to Vercel
 
-1. Create a Postgres database (Neon via the Vercel Marketplace).
-2. Set the variables from `.env.example` in the Vercel project, including `CRON_SECRET`.
-3. Run `npm run db:deploy` against the production database (or add it to the build command).
-4. `vercel.json` schedules the weekly email for Mondays at 11:00 UTC.
+Vercel runs the `vercel-build` script automatically: it applies migrations (`prisma migrate deploy`),
+loads demo data when `SEED_DEMO=true`, then builds. No build settings need changing.
+
+1. Import the repo into Vercel and add a Neon Postgres database (Storage tab) so `DATABASE_URL` is set.
+2. Set the variables from `.env.example`: at least `AUTH_SECRET`, `ADMIN_EMAILS`, `CRON_SECRET`,
+   `NOMINATIM_USER_AGENT`. For a demo preview, also set `SEED_DEMO=true`.
+3. After the first deploy, set `AUTH_URL` and `APP_URL` to the deployment's stable URL and redeploy.
+4. `vercel.json` schedules the weekly email for Mondays at 11:00 UTC (production deployments only).
+
+`SEED_DEMO=true` resets the demo data on every deploy. The seed refuses to run on a Vercel production
+deployment (`VERCEL_ENV=production`) or with `NODE_ENV=production` outside Vercel.
 
 ## Data policy
 

@@ -106,7 +106,11 @@ const LISTINGS: L[] = [
 
 async function main() {
   // Demo data must never be loaded into production. The seed deletes @example.com users first.
-  if (process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production") {
+  // On Vercel, VERCEL_ENV decides (builds set NODE_ENV=production even for preview deployments,
+  // and previews may load demo data). Elsewhere, NODE_ENV=production is refused.
+  const vercelEnv = process.env.VERCEL_ENV;
+  const isProduction = vercelEnv ? vercelEnv === "production" : process.env.NODE_ENV === "production";
+  if (isProduction) {
     console.error("Refusing to run the demo seed in a production environment.");
     process.exit(1);
   }

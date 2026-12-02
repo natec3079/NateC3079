@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "prisma generate && next build --turbopack",
+    "vercel-build": "prisma migrate deploy && if [ \"$SEED_DEMO\" = \"true\" ]; then tsx prisma/seed.ts; fi && npm run build",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
