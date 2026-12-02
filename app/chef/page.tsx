@@ -1,42 +1,37 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/session";
 import { prisma } from "@/lib/db";
-import { DAYS, DAY_LABELS } from "@/lib/constants";
-import { Card, Notice, inputClass, labelClass, primaryButton } from "@/components/ui";
-import { ProfileForm } from "./profile-form";
+import { shortDate } from "@/lib/format";
+import { Notice, smallButton } from "@/components/ui";
+import { MatchForm } from "./match-form";
 
-export default async function ChefPage() {
+export default async function MatchPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const user = await requireRole("CHEF");
   const restaurant = await prisma.restaurant.findUnique({ where: { userId: user.id } });
+  if (!restaurant) redirect("/chef/profile?setup=1");
+
+  const { from } = await searchParams;
+  const [source, last] = await Promise.all([
+    from ? prisma.prepList.findFirst({ where: { id: from, restaurantId: restaurant.id } }) : null,
+    prisma.prepList.findFirst({ where: { restaurantId: restaurant.id }, orderBy: { createdAt: "desc" } }),
+  ]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Your restaurant</h1>
-        <p className="text-bark/70">Suppliers see your address to estimate distance and delivery.</p>
+    <div className="mx-auto max-w-3xl space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold">What do you need this week?</h1>
+          <p className="text-bark/70">Paste your prep list and we’ll find who can supply each item.</p>
+        </div>
+        {last && !source && (
+          <Link href={`/chef?from=${last.id}`} className={smallButton}>
+            Reuse last list ({shortDate(last.createdAt)})
+          </Link>
+        )}
       </div>
-
-      {restaurant && (
-        <Notice tone={restaurant.approvalStatus === "APPROVED" ? "ok" : "info"}>
-          Status: <strong>{restaurant.approvalStatus.toLowerCase()}</strong>
-          {restaurant.approvalStatus === "PENDING" && " — an admin will review your profile shortly."}
-        </Notice>
-      )}
-
-      <Card title="Restaurant profile">
-        <ProfileForm
-          defaults={{
-            name: restaurant?.name ?? "",
-            address: restaurant?.address ?? "",
-            zip: restaurant?.zip ?? "",
-            phone: restaurant?.phone ?? "",
-            deliveryDays: restaurant?.deliveryDays ?? [],
-          }}
-          days={DAYS.map((d) => ({ value: d, label: DAY_LABELS[d] }))}
-          labelClass={labelClass}
-          inputClass={inputClass}
-          buttonClass={primaryButton}
-        />
-      </Card>
+      {source && <Notice>Loaded “{source.name ?? `list from ${shortDate(source.createdAt)}`}”. Edit it, then match.</Notice>}
+      <MatchForm initialText={source?.rawText ?? ""} initialName={source?.name ?? ""} />
     </div>
   );
 }

@@ -1,3 +1,18 @@
+// Nominatim allows at most 1 request per second. Calls are chained so each one starts at least
+// 1.1 s after the previous one (per server instance; geocoding only runs on profile saves).
+let queue: Promise<unknown> = Promise.resolve();
+let lastCall = 0;
+function throttled<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(async () => {
+    const wait = lastCall + 1100 - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    lastCall = Date.now();
+    return fn();
+  });
+  queue = run.catch(() => undefined);
+  return run;
+}
+
 /**
  * Geocodes a US street address with OpenStreetMap Nominatim.
  * Usage policy: max 1 request/second and an identifying User-Agent.
@@ -16,13 +31,13 @@ export async function geocodeAddress(
   url.searchParams.set("countrycodes", "us");
 
   try {
-    const res = await fetch(url, {
+    const res = await throttled(() => fetch(url, {
       headers: {
         "User-Agent": process.env.NOMINATIM_USER_AGENT ?? "PrepMatch-MVP/0.1",
         Accept: "application/json",
       },
       signal: AbortSignal.timeout(8000),
-    });
+    }));
     if (!res.ok) return null;
     const results = (await res.json()) as Array<{ lat: string; lon: string }>;
     if (!results.length) return null;

@@ -5,106 +5,9 @@
  */
 import { PrismaClient, Role, SupplierType, ApprovalStatus, Unit } from "@prisma/client";
 import { weekStartFor } from "../lib/constants";
+import { CATALOG, GLOBAL_CONVERSIONS } from "./catalog-data";
 
 const prisma = new PrismaClient();
-
-// ---------- Catalog ----------
-
-type CatalogDef = {
-  name: string;
-  category: string;
-  baseUnit: Unit;
-  parent?: string;
-  synonyms: string[];
-  conversions?: { from: Unit; to: Unit; factor: number }[];
-};
-
-const BUNCH_TO_LB = { from: "BUNCH" as Unit, to: "LB" as Unit, factor: 0.25 };
-
-const CATALOG: CatalogDef[] = [
-  // Tomatoes
-  { name: "Tomato", category: "Vegetables", baseUnit: "LB", synonyms: ["tomato", "tomatoes"] },
-  {
-    name: "Roma Tomato", category: "Vegetables", baseUnit: "LB", parent: "Tomato",
-    synonyms: ["roma", "roma tomatoes", "roma tomato", "plum tomato", "plum tomatoes"],
-    conversions: [{ from: "CASE", to: "LB", factor: 25 }],
-  },
-  { name: "Cherry Tomato", category: "Vegetables", baseUnit: "LB", parent: "Tomato", synonyms: ["cherry tomatoes", "cherry tomato", "grape tomato", "grape tomatoes"] },
-  // Greens
-  { name: "Kale", category: "Greens", baseUnit: "LB", synonyms: ["kale", "curly kale", "lacinato kale", "dinosaur kale"] },
-  { name: "Collard Greens", category: "Greens", baseUnit: "LB", synonyms: ["collards", "collard greens", "collard"] },
-  { name: "Spinach", category: "Greens", baseUnit: "LB", synonyms: ["spinach", "baby spinach"] },
-  { name: "Arugula", category: "Greens", baseUnit: "LB", synonyms: ["arugula", "rocket"] },
-  { name: "Green Leaf Lettuce", category: "Greens", baseUnit: "LB", synonyms: ["lettuce", "leaf lettuce", "green leaf lettuce", "green leaf"] },
-  { name: "Romaine Lettuce", category: "Greens", baseUnit: "LB", synonyms: ["romaine", "romaine lettuce"] },
-  // Roots & alliums
-  { name: "Carrot", category: "Roots", baseUnit: "LB", synonyms: ["carrot", "carrots"] },
-  { name: "Parsnip", category: "Roots", baseUnit: "LB", synonyms: ["parsnip", "parsnips"] },
-  { name: "Beet", category: "Roots", baseUnit: "LB", synonyms: ["beet", "beets", "red beets"] },
-  { name: "Turnip", category: "Roots", baseUnit: "LB", synonyms: ["turnip", "turnips"] },
-  { name: "Rutabaga", category: "Roots", baseUnit: "LB", synonyms: ["rutabaga", "rutabagas", "swede"] },
-  { name: "Radish", category: "Roots", baseUnit: "LB", synonyms: ["radish", "radishes"] },
-  { name: "Celeriac", category: "Roots", baseUnit: "LB", synonyms: ["celeriac", "celery root"] },
-  { name: "Jerusalem Artichoke", category: "Roots", baseUnit: "LB", synonyms: ["jerusalem artichoke", "sunchoke", "sunchokes"] },
-  { name: "Sweet Potato", category: "Roots", baseUnit: "LB", synonyms: ["sweet potato", "sweet potatoes", "yams"] },
-  { name: "Potato", category: "Roots", baseUnit: "LB", synonyms: ["potato", "potatoes", "russet potatoes", "yukon gold potatoes"] },
-  { name: "Onion", category: "Alliums", baseUnit: "LB", synonyms: ["onion", "onions", "yellow onion", "yellow onions"] },
-  { name: "Red Onion", category: "Alliums", baseUnit: "LB", parent: "Onion", synonyms: ["red onion", "red onions"] },
-  { name: "Shallot", category: "Alliums", baseUnit: "LB", synonyms: ["shallot", "shallots"] },
-  { name: "Garlic", category: "Alliums", baseUnit: "LB", synonyms: ["garlic", "garlic bulbs"] },
-  { name: "Leek", category: "Alliums", baseUnit: "LB", synonyms: ["leek", "leeks"] },
-  // Squash & brassicas
-  { name: "Butternut Squash", category: "Squash", baseUnit: "LB", synonyms: ["butternut", "butternut squash"] },
-  { name: "Acorn Squash", category: "Squash", baseUnit: "LB", synonyms: ["acorn squash", "acorn"] },
-  { name: "Zucchini", category: "Squash", baseUnit: "EACH", synonyms: ["zucchini", "summer squash"] },
-  { name: "Cabbage", category: "Brassicas", baseUnit: "LB", synonyms: ["cabbage", "green cabbage"] },
-  { name: "Brussels Sprouts", category: "Brassicas", baseUnit: "LB", synonyms: ["brussels sprouts", "brussel sprouts", "sprouts"] },
-  { name: "Broccoli", category: "Brassicas", baseUnit: "LB", synonyms: ["broccoli", "broccoli crowns"] },
-  { name: "Cauliflower", category: "Brassicas", baseUnit: "EACH", synonyms: ["cauliflower", "cauliflower head"] },
-  { name: "Kohlrabi", category: "Brassicas", baseUnit: "EACH", synonyms: ["kohlrabi"] },
-  // Fruiting & other vegetables
-  { name: "Bell Pepper", category: "Vegetables", baseUnit: "LB", synonyms: ["bell pepper", "bell peppers", "peppers", "green bell pepper"] },
-  { name: "Jalapeño", category: "Vegetables", baseUnit: "LB", synonyms: ["jalapeno", "jalapenos", "jalapeño", "jalapeños"] },
-  { name: "Cucumber", category: "Vegetables", baseUnit: "EACH", synonyms: ["cucumber", "cucumbers", "cukes", "english cucumber"] },
-  { name: "Eggplant", category: "Vegetables", baseUnit: "EACH", synonyms: ["eggplant", "aubergine"] },
-  { name: "Fennel", category: "Vegetables", baseUnit: "EACH", synonyms: ["fennel", "fennel bulb"] },
-  // Mushrooms
-  { name: "Oyster Mushroom", category: "Mushrooms", baseUnit: "LB", synonyms: ["oyster mushroom", "oyster mushrooms", "oyster"] },
-  { name: "Shiitake Mushroom", category: "Mushrooms", baseUnit: "LB", synonyms: ["shiitake", "shiitakes", "shiitake mushroom", "shiitake mushrooms"] },
-  // Herbs (bunch base; 1 bunch ≈ 0.25 lb)
-  { name: "Cilantro", category: "Herbs", baseUnit: "BUNCH", synonyms: ["cilantro", "fresh cilantro", "coriander leaves"], conversions: [BUNCH_TO_LB] },
-  { name: "Parsley", category: "Herbs", baseUnit: "BUNCH", synonyms: ["parsley", "flat leaf parsley", "italian parsley"], conversions: [BUNCH_TO_LB] },
-  { name: "Basil", category: "Herbs", baseUnit: "BUNCH", synonyms: ["basil", "sweet basil"], conversions: [BUNCH_TO_LB] },
-  { name: "Dill", category: "Herbs", baseUnit: "BUNCH", synonyms: ["dill", "fresh dill"], conversions: [BUNCH_TO_LB] },
-  { name: "Rosemary", category: "Herbs", baseUnit: "BUNCH", synonyms: ["rosemary", "rosemary sprigs"], conversions: [BUNCH_TO_LB] },
-  { name: "Thyme", category: "Herbs", baseUnit: "BUNCH", synonyms: ["thyme", "fresh thyme"], conversions: [BUNCH_TO_LB] },
-  { name: "Sage", category: "Herbs", baseUnit: "BUNCH", synonyms: ["sage", "fresh sage"], conversions: [BUNCH_TO_LB] },
-  { name: "Mint", category: "Herbs", baseUnit: "BUNCH", synonyms: ["mint", "spearmint"], conversions: [BUNCH_TO_LB] },
-  { name: "Chives", category: "Herbs", baseUnit: "BUNCH", synonyms: ["chives", "chive"], conversions: [BUNCH_TO_LB] },
-  { name: "Scallion", category: "Herbs", baseUnit: "BUNCH", synonyms: ["scallion", "scallions", "green onions", "spring onions"], conversions: [BUNCH_TO_LB] },
-  // Eggs & proteins
-  {
-    name: "Chicken Eggs", category: "Eggs", baseUnit: "DOZEN",
-    synonyms: ["eggs", "egg", "large eggs", "chicken eggs", "pasture eggs"],
-    conversions: [{ from: "CASE", to: "DOZEN", factor: 30 }],
-  },
-  { name: "Whole Chicken", category: "Poultry", baseUnit: "EACH", synonyms: ["whole chicken", "roasting chicken", "chicken whole"] },
-  { name: "Chicken Thigh", category: "Poultry", baseUnit: "LB", synonyms: ["chicken thighs", "boneless chicken thighs", "thighs"] },
-  // Pantry & fruit
-  { name: "Honey", category: "Pantry", baseUnit: "LB", synonyms: ["honey", "raw honey"] },
-  { name: "Apple", category: "Fruit", baseUnit: "LB", synonyms: ["apple", "apples", "honeycrisp", "golden delicious"] },
-  { name: "Pear", category: "Fruit", baseUnit: "LB", synonyms: ["pear", "pears", "bartlett pear"] },
-  // Specialty
-  { name: "Pea Shoots", category: "Greens", baseUnit: "LB", synonyms: ["pea shoots", "pea shoot", "microgreens"] },
-];
-
-// Global unit conversions (item = null). Matching also inverts rows automatically.
-const GLOBAL_CONVERSIONS: { from: Unit; to: Unit; factor: number }[] = [
-  { from: "OZ", to: "LB", factor: 0.0625 },
-  { from: "G", to: "LB", factor: 0.00220462 },
-  { from: "KG", to: "LB", factor: 2.20462 },
-  { from: "DOZEN", to: "EACH", factor: 12 },
-];
 
 // ---------- Suppliers (fictional) ----------
 
@@ -191,6 +94,12 @@ const LISTINGS: L[] = [
   [7, "Carrot", 40, "LB", 1.4, 1], [7, "Beet", 20, "LB", 2.2, 1], [7, "Brussels Sprouts", 12, "LB", 3.4, 1],
   [7, "Apple", 80, "LB", 1.8, 1], [7, "Honey", 4, "LB", 8.5, 1], [7, "Leek", 8, "LB", 2.75, 1],
   [7, "Celeriac", 10, "LB", 2.8, 1], [7, "Jerusalem Artichoke", 10, "LB", 2.6, 1],
+  // Items added with the expanded catalog
+  [1, "Salad Mix", 10, "LB", 8.0, 1], [1, "Bok Choy", 8, "LB", 3.5, 1], [5, "Pea Shoots", 3, "LB", 14.0, 2],
+  [0, "Watermelon Radish", 6, "LB", 3.25, 1], [2, "Yukon Gold Potato", 60, "LB", 1.15, 0],
+  [2, "Delicata Squash", 25, "LB", 1.75, 0], [6, "Spaghetti Squash", 30, "LB", 1.35, 1],
+  // The city hub aggregates greenhouse items from farms outside most delivery areas.
+  [3, "Roma Tomato", 60, "LB", 3.1, 1], [3, "Arugula", 8, "LB", 8.5, 1], [3, "Shiitake Mushroom", 5, "LB", 11.5, 1],
 ];
 
 // ---------- Seed runner ----------
@@ -205,8 +114,11 @@ async function main() {
   const weekStart = weekStartFor(new Date());
   console.log(`Seeding demo data for week of ${weekStart.toISOString().slice(0, 10)}…`);
 
-  // 1) Clear previous demo users (cascades to restaurants, suppliers, listings, requests).
-  await prisma.user.deleteMany({ where: { email: { endsWith: "@example.com" } } });
+  // 1) Clear previous demo data. Requests go first: their lines point at listings, which can't be
+  //    deleted while requested. Then users cascade to restaurants, suppliers, listings, and lists.
+  const demo = { email: { endsWith: "@example.com" } };
+  await prisma.request.deleteMany({ where: { OR: [{ restaurant: { user: demo } }, { supplier: { user: demo } }] } });
+  await prisma.user.deleteMany({ where: demo });
 
   // 2) Catalog: upsert items, then rebuild synonyms and conversions.
   const itemIds = new Map<string, string>();

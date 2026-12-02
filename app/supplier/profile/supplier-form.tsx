@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { saveSupplier, type ProfileState } from "./actions";
-import { Notice } from "@/components/ui";
+import { Notice, inputClass, labelClass, primaryButton } from "@/components/ui";
+import { DayPicker } from "@/components/day-picker";
 
 type Props = {
   defaults: {
@@ -12,17 +14,16 @@ type Props = {
     city: string;
     phone: string;
     certifications: string;
+    photos: string;
     deliveryRadiusMi: number;
     minOrderUsd: number;
     deliveryDays: string[];
   };
   days: { value: string; label: string }[];
-  labelClass: string;
-  inputClass: string;
-  buttonClass: string;
+  isNew: boolean;
 };
 
-export function SupplierForm({ defaults, days, labelClass, inputClass, buttonClass }: Props) {
+export function SupplierForm({ defaults, days, isNew }: Props) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(saveSupplier, {});
   return (
     <form action={action} className="space-y-4">
@@ -49,51 +50,40 @@ export function SupplierForm({ defaults, days, labelClass, inputClass, buttonCla
       </div>
       <div>
         <label className={labelClass} htmlFor="certifications">Certifications (comma separated)</label>
-        <input
-          id="certifications"
-          name="certifications"
-          placeholder="Organic, GAP Certified"
-          defaultValue={defaults.certifications}
-          className={inputClass}
-        />
+        <input id="certifications" name="certifications" placeholder="Organic, GAP Certified" defaultValue={defaults.certifications} className={inputClass} />
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
           <label className={labelClass} htmlFor="deliveryRadiusMi">Delivery radius (mi)</label>
-          <input id="deliveryRadiusMi" name="deliveryRadiusMi" type="number" min="1" step="1" defaultValue={defaults.deliveryRadiusMi} className={inputClass} />
+          <input id="deliveryRadiusMi" name="deliveryRadiusMi" type="number" min="1" step="1" inputMode="numeric" defaultValue={defaults.deliveryRadiusMi} className={inputClass} />
         </div>
         <div>
           <label className={labelClass} htmlFor="minOrderUsd">Minimum order (USD)</label>
-          <input id="minOrderUsd" name="minOrderUsd" type="number" min="0" step="1" defaultValue={defaults.minOrderUsd} className={inputClass} />
+          <input id="minOrderUsd" name="minOrderUsd" type="number" min="0" step="1" inputMode="numeric" defaultValue={defaults.minOrderUsd} className={inputClass} />
         </div>
         <div>
-          <label className={labelClass} htmlFor="phone">Phone</label>
+          <label className={labelClass} htmlFor="phone">Phone (for text alerts)</label>
           <input id="phone" name="phone" type="tel" defaultValue={defaults.phone} className={inputClass} />
         </div>
       </div>
-      <fieldset>
-        <legend className={labelClass}>Delivery days</legend>
-        <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-          {days.map((d) => (
-            <label
-              key={d.value}
-              className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-sand bg-white text-base has-[:checked]:border-leaf has-[:checked]:bg-leaf/10"
-            >
-              <input
-                type="checkbox"
-                name="deliveryDays"
-                value={d.value}
-                defaultChecked={defaults.deliveryDays.includes(d.value)}
-                className="sr-only"
-              />
-              {d.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <DayPicker legend="Delivery days" days={days} selected={defaults.deliveryDays} />
+      <div>
+        <label className={labelClass} htmlFor="photos">Photo links (one per line, https://)</label>
+        <textarea id="photos" name="photos" rows={3} defaultValue={defaults.photos} className={inputClass} placeholder="https://…" />
+        <p className="mt-1 text-xs text-bark/60">Photo uploads are coming later; for now paste links to photos you host.</p>
+      </div>
       {state.error && <Notice tone="error">{state.error}</Notice>}
-      {state.ok && <Notice tone="ok">Saved.</Notice>}
-      <button type="submit" disabled={pending} className={buttonClass}>
+      {state.ok && (
+        <Notice tone="ok">
+          Saved.{" "}
+          {isNew && (
+            <Link href="/supplier" className="font-semibold underline">
+              Post this week’s availability →
+            </Link>
+          )}
+        </Notice>
+      )}
+      <button type="submit" disabled={pending} className={primaryButton}>
         {pending ? "Saving…" : "Save profile"}
       </button>
     </form>

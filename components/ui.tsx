@@ -28,3 +28,24 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "error" | 
   }[tone];
   return <div className={`rounded-xl border px-4 py-3 text-sm ${styles}`}>{children}</div>;
 }
+
+const BADGE_TONES = {
+  green: "bg-leaf/15 text-leaf",
+  amber: "bg-squash/20 text-bark",
+  red: "bg-tomato/15 text-tomato",
+  gray: "bg-sand/60 text-bark/80",
+};
+
+export function Badge({ tone = "gray", children }: { tone?: keyof typeof BADGE_TONES; children: ReactNode }) {
+  return (
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${BADGE_TONES[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+export const smallButton =
+  "inline-flex min-h-11 items-center justify-center rounded-lg border border-sand bg-white px-3 text-sm font-medium text-bark hover:bg-sand/40";
+
+export const dangerButton =
+  "inline-flex min-h-11 items-center justify-center rounded-lg border border-tomato/40 bg-white px-3 text-sm font-medium text-tomato hover:bg-tomato/10";

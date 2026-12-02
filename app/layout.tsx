@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { auth, signOut } from "@/lib/auth";
+import { RoleNav } from "@/components/nav";
 
 export const metadata: Metadata = {
   title: "PrepMatch",
@@ -21,10 +22,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               PrepMatch
             </Link>
             {session?.user ? (
-              <nav className="flex items-center gap-3 text-sm">
-                <Link href="/dashboard" className="min-h-11 px-2 py-3 font-medium hover:underline">
-                  Dashboard
-                </Link>
+              <div className="flex items-center gap-3 text-sm">
+                <span className="hidden max-w-48 truncate text-bark/60 sm:inline">{session.user.email}</span>
                 <form
                   action={async () => {
                     "use server";
@@ -35,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     Sign out
                   </button>
                 </form>
-              </nav>
+              </div>
             ) : (
               <Link href="/sign-in" className="min-h-11 px-3 py-3 font-medium hover:underline">
                 Sign in
@@ -43,6 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             )}
           </div>
         </header>
+        {session?.user && <RoleNav role={session.user.role} />}
         <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
       </body>
     </html>
