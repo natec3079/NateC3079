@@ -59,8 +59,8 @@ Sign in at `/sign-in`. Without `RESEND_API_KEY`, the magic link is printed to th
 Emails in `ADMIN_EMAILS` become admins on first sign-in.
 
 Demo accounts (fictional, all `@example.com`): `chef1` … `chef10@example.com` and
-`supplier1` … `supplier8@example.com`. Their magic links only work in dev, where they print to the
-console. `npm run db:seed` resets demo data and refuses to run in production.
+`supplier1` … `supplier8@example.com`. Their emails go to the server log, or, when `DEMO_INBOX` is
+set (previews), to that inbox with the demo address in the subject. `npm run db:seed` resets demo data and refuses to run in production.
 
 ## Scripts
 
