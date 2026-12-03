@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { emailLayout } from "@/lib/email-layout";
 
 const from = process.env.EMAIL_FROM ?? "Rootlist <onboarding@resend.dev>";
 
@@ -43,8 +44,14 @@ function escapeAddress(s: string): string {
 }
 
 export async function sendMagicLink(to: string, url: string) {
-  const subject = "Sign in to Rootlist";
-  const text = `Sign in to Rootlist:\n\n${url}\n\nThis link expires soon. If you didn't request it, ignore this email.`;
-  const html = `<p>Sign in to Rootlist:</p><p><a href="${url}">Sign in</a></p><p>If you didn't request this, ignore this email.</p>`;
+  const subject = "Your Rootlist sign-in link";
+  const text = `Sign in to Rootlist:\n\n${url}\n\nThis link works once and expires in 15 minutes. If you didn't ask for it, you can ignore this email.`;
+  const html = emailLayout({
+    preheader: "Tap to sign in. The link expires in 15 minutes.",
+    heading: "Sign in to Rootlist",
+    body: `<p style="margin:0">Tap the button to sign in. No password needed.</p>`,
+    button: { label: "Sign in", url },
+    footer: `This link works once and expires in 15 minutes. If you didn't ask for it, you can ignore this email.<br>Button not working? Paste this into your browser:<br><span style="word-break:break-all">${url}</span>`,
+  });
   await sendEmail(to, subject, html, text);
 }

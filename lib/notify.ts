@@ -5,11 +5,10 @@
 import { prisma } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
 import { qtyUnit, usd } from "@/lib/format";
+import { appUrl } from "@/lib/app-url";
+import { emailLayout } from "@/lib/email-layout";
 
-export function appUrl(path = ""): string {
-  const base = (process.env.APP_URL || process.env.AUTH_URL || "http://localhost:3000").replace(/\/$/, "");
-  return `${base}${path}`;
-}
+export { appUrl } from "@/lib/app-url";
 
 export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -80,7 +79,11 @@ export async function notifyRequestSent(requestId: string) {
   const restaurant = r.restaurant;
   const subject = `New request from ${restaurant.name}`;
   const text = `${restaurant.name} would like to order:\n\n${table.text}\n\n${r.message ? `Note: ${r.message}\n\n` : ""}Reply in Rootlist: ${link}\nContact: ${restaurant.user.email}${restaurant.phone ? `, ${restaurant.phone}` : ""}\nDelivery: ${restaurant.address}, ${restaurant.city} (receives ${restaurant.deliveryDays.join("/")})`;
-  const html = `<p><strong>${escapeHtml(restaurant.name)}</strong> would like to order:</p>${table.html}${r.message ? `<p>Note: ${escapeHtml(r.message)}</p>` : ""}<p><a href="${link}">Accept, adjust, or decline in Rootlist</a></p><p>Contact: ${escapeHtml(restaurant.user.email)}${restaurant.phone ? `, ${escapeHtml(restaurant.phone)}` : ""}<br>Delivery: ${escapeHtml(restaurant.address)}, ${escapeHtml(restaurant.city)} (receives ${restaurant.deliveryDays.join("/")})</p>`;
+  const html = emailLayout({
+    heading: `New request from ${escapeHtml(restaurant.name)}`,
+    body: `${table.html}${r.message ? `<p>Note: ${escapeHtml(r.message)}</p>` : ""}<p>Contact: ${escapeHtml(restaurant.user.email)}${restaurant.phone ? `, ${escapeHtml(restaurant.phone)}` : ""}<br>Delivery: ${escapeHtml(restaurant.address)}, ${escapeHtml(restaurant.city)} (receives ${restaurant.deliveryDays.join("/")})</p>`,
+    button: { label: "Accept, adjust, or decline", url: link },
+  });
 
   const jobs: Promise<unknown>[] = [sendEmail(r.supplier.user.email, subject, html, text)];
   const phone = toE164(r.supplier.phone);
@@ -96,6 +99,10 @@ export async function notifyRequestAnswered(requestId: string) {
   const subject = `${r.supplier.name} ${status} your request`;
   const link = appUrl("/chef/requests");
   const text = `${r.supplier.name} ${status} your request.\n\n${table.text}\n\n${r.supplierNote ? `Note: ${r.supplierNote}\n\n` : ""}Details: ${link}`;
-  const html = `<p><strong>${escapeHtml(r.supplier.name)}</strong> ${status} your request.</p>${table.html}${r.supplierNote ? `<p>Note: ${escapeHtml(r.supplierNote)}</p>` : ""}<p><a href="${link}">View in Rootlist</a></p>`;
+  const html = emailLayout({
+    heading: `${escapeHtml(r.supplier.name)} ${status} your request`,
+    body: `${table.html}${r.supplierNote ? `<p>Note: ${escapeHtml(r.supplierNote)}</p>` : ""}`,
+    button: { label: "View your requests", url: link },
+  });
   await sendEmail(r.restaurant.user.email, subject, html, text).catch((e) => console.error("notifyRequestAnswered", e));
 }
