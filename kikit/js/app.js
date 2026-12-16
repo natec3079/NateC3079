@@ -1,7 +1,7 @@
 // Browser wiring: renders the feed, plan banner, filter chips, info sheet and toast.
 // All logic lives in the other modules; this file only connects them to the DOM.
 (function () {
-  const K = window.KICKIT;
+  const K = window.KIKIT;
   const IDEAS = K.IDEAS;
   const DOUBLE_TAP_MS = 300; // how long to wait to tell a single tap from a double
   const TOAST_MS = 3500;

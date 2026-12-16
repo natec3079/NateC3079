@@ -195,13 +195,13 @@ test('clear removes the saved plan', () => {
 
 test('corrupt JSON loads as no plan instead of throwing', () => {
   const storage = memoryStorage();
-  storage.setItem('kickit.official.v1', '{not json');
+  storage.setItem('kikit.official.v1', '{not json');
   assert.equal(createOfficialStore(storage, IDEAS).get(), null);
 });
 
 test('a saved id that no longer exists loads as no plan', () => {
   const storage = memoryStorage();
-  storage.setItem('kickit.official.v1', JSON.stringify({ id: 'removed-idea', setAt: 1 }));
+  storage.setItem('kikit.official.v1', JSON.stringify({ id: 'removed-idea', setAt: 1 }));
   assert.equal(createOfficialStore(storage, IDEAS).get(), null);
 });
 

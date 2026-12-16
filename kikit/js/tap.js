@@ -34,4 +34,4 @@
       },
     };
   };
-})(typeof module !== 'undefined' && module.exports ? module.exports : (window.KICKIT = window.KICKIT || {}));
+})(typeof module !== 'undefined' && module.exports ? module.exports : (window.KIKIT = window.KIKIT || {}));

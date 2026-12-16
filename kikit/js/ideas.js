@@ -1,4 +1,4 @@
-// KICKIT ideas data. Add new ideas here; see README.md ("Adding ideas").
+// KIKIT ideas data. Add new ideas here; see README.md ("Adding ideas").
 // Works as a plain <script> in the browser and via require() in Node tests.
 (function (scope) {
   // Tags shown as filter chips (in this order). Every idea's tag must be one of these.
@@ -43,5 +43,5 @@
     { id: 'family-karaoke', emoji: '🎤', title: 'Family karaoke', description: 'Songs from every decade. Nobody is allowed to sit out the duet.', tag: 'Family', groupSize: 'family' },
   ];
 
-  // Node (tests) gets module.exports; the browser gets window.KICKIT.
-})(typeof module !== 'undefined' && module.exports ? module.exports : (window.KICKIT = window.KICKIT || {}));
+  // Node (tests) gets module.exports; the browser gets window.KIKIT.
+})(typeof module !== 'undefined' && module.exports ? module.exports : (window.KIKIT = window.KIKIT || {}));

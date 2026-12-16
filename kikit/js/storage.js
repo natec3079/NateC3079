@@ -1,7 +1,7 @@
 // Saves the "official" plan in localStorage. Only the idea id is stored,
 // so the idea's details always come from ideas.js.
 (function (scope) {
-  scope.OFFICIAL_KEY = 'kickit.official.v1';
+  scope.OFFICIAL_KEY = 'kikit.official.v1';
 
   // `storage` is anything with getItem / setItem / removeItem (localStorage in the app).
   // `ideas` is the list used to resolve the stored id back to an idea.
@@ -43,4 +43,4 @@
       },
     };
   };
-})(typeof module !== 'undefined' && module.exports ? module.exports : (window.KICKIT = window.KICKIT || {}));
+})(typeof module !== 'undefined' && module.exports ? module.exports : (window.KIKIT = window.KIKIT || {}));

@@ -1,6 +1,6 @@
-# KICKIT ⚡
+# KIKIT ⚡
 
-Can't decide what to do when you hang out? KICKIT is a phone-first feed of ideas.
+Can't decide what to do when you hang out? KIKIT is a phone-first feed of ideas.
 Tap one to see more. Double tap to make it the plan.
 
 Plain HTML, CSS and vanilla JS. No frameworks, no build step, no accounts, no external APIs.
@@ -20,7 +20,7 @@ Plain HTML, CSS and vanilla JS. No frameworks, no build step, no accounts, no ex
 It's static. Open `index.html` in a browser, or serve the folder:
 
 ```sh
-cd kickit
+cd kikit
 python3 -m http.server 8000     # then open http://localhost:8000 on your phone's network address, or use DevTools device mode
 ```
 
@@ -31,7 +31,7 @@ Tip: in Chrome or Edge, open DevTools (F12), turn on the device toolbar (Ctrl+Sh
 Requires Node 18 or newer. No dependencies.
 
 ```sh
-cd kickit
+cd kikit
 npm test
 ```
 
@@ -67,7 +67,7 @@ To add a tag, add it to `TAGS` in `js/ideas.js`, then add its colour in `css/sty
 ## Project layout
 
 ```
-kickit/
+kikit/
 ├── index.html          # page skeleton (feed, chips, info sheet, toast)
 ├── css/styles.css      # mobile-first styles
 ├── js/
@@ -76,11 +76,11 @@ kickit/
 │   ├── tap.js          # createTapHandler: single vs double tap (pure, injectable timers)
 │   ├── storage.js      # createOfficialStore: saves the plan id in localStorage
 │   └── app.js          # DOM wiring: renders everything and connects the modules
-├── tests/kickit.test.js
+├── tests/kikit.test.js
 └── package.json        # only holds the "test" script
 ```
 
-The modules work in two places. In the browser they attach to `window.KICKIT`. In Node (for tests) they use `module.exports`.
+The modules work in two places. In the browser they attach to `window.KIKIT`. In Node (for tests) they use `module.exports`.
 
 ## Check on a phone-sized screen
 
@@ -92,10 +92,10 @@ The modules work in two places. In the browser they attach to `window.KICKIT`. I
 
 ## Storage
 
-- Key: `kickit.official.v1` in `localStorage`.
+- Key: `kikit.official.v1` in `localStorage`.
 - Value: `{"id": "<idea id>", "setAt": <timestamp>}`. Only the id is stored, so ideas are always read from `ideas.js`.
 - If an id no longer exists in `ideas.js`, the plan is treated as empty.
-- To reset manually: `localStorage.removeItem('kickit.official.v1')` in the console.
+- To reset manually: `localStorage.removeItem('kikit.official.v1')` in the console.
 
 ## Known limits
 

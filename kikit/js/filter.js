@@ -13,4 +13,4 @@
   scope.findIdea = function findIdea(ideas, id) {
     return ideas.find((idea) => idea.id === id) || null;
   };
-})(typeof module !== 'undefined' && module.exports ? module.exports : (window.KICKIT = window.KICKIT || {}));
+})(typeof module !== 'undefined' && module.exports ? module.exports : (window.KIKIT = window.KIKIT || {}));

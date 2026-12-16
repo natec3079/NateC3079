@@ -1,0 +1,10 @@
+{
+  "name": "kikit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KIKIT: pick what to do when you hang out. Static web app, no build step.",
+  "scripts": {
+    "test": "node --test tests/kikit.test.js"
+  },
+  "license": "UNLICENSED"
+}
