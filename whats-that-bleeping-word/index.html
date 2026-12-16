@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What's that Bleeping Word?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>What's that Bleeping Word?</h1>
+    <p class="tagline">Describe the word you can't quite reach. Say it or type it.</p>
+
+    <div class="mic-row">
+      <button id="mic" class="mic" aria-label="Start or stop speaking">🎤</button>
+      <span id="status" class="status">Tap the mic and describe the word.</span>
+    </div>
+
+    <label for="desc">Your description</label>
+    <textarea id="desc" rows="4" placeholder="e.g. the stuff bakers add to make bread rise, it's a fungus..."></textarea>
+
+    <details>
+      <summary>Hints (optional)</summary>
+      <div class="hints">
+        <label>Starts with <input id="starts" maxlength="1" size="2"></label>
+        <label>Number of letters <input id="len" type="number" min="1" max="30"></label>
+      </div>
+    </details>
+
+    <button id="search" class="primary">Find it</button>
+    <p id="error" class="error" role="alert"></p>
+    <ol id="results" class="results"></ol>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

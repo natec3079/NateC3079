@@ -1,0 +1,108 @@
+:root {
+  --green: #2f6b3d;
+  --leaf: #7fb069;
+  --bg: #f6f8f2;
+  --ink: #1d2a1f;
+  --muted: #5b6b5e;
+  --red: #b3261e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+h1 { color: var(--green); margin-bottom: 0.25rem; }
+.tagline { color: var(--muted); margin-top: 0; }
+
+.mic-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.mic {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: none;
+  font-size: 2rem;
+  background: var(--green);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s;
+}
+.mic:hover { transform: scale(1.05); }
+.mic:disabled { background: #b8c4b9; cursor: not-allowed; transform: none; }
+.mic.listening {
+  background: var(--red);
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.5); }
+  70%  { box-shadow: 0 0 0 18px rgba(179, 38, 30, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(179, 38, 30, 0); }
+}
+
+.status { color: var(--muted); }
+
+label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
+
+textarea, input {
+  width: 100%;
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #c7d2c8;
+  border-radius: 8px;
+  background: #fff;
+}
+textarea:focus, input:focus { outline: 2px solid var(--leaf); border-color: transparent; }
+
+details { margin: 1rem 0; color: var(--muted); }
+summary { cursor: pointer; }
+.hints {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.hints label { flex: 1; font-weight: 500; }
+.hints input { width: auto; display: block; margin-top: 0.35rem; }
+.hints input#starts { width: 4rem; }
+.hints input#len { width: 6rem; }
+
+.primary {
+  margin-top: 0.75rem;
+  padding: 0.7rem 1.4rem;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--green);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.primary:hover { background: #245130; }
+.primary:disabled { opacity: 0.6; cursor: progress; }
+
+.error { color: var(--red); min-height: 1.5em; }
+
+.results {
+  padding-left: 1.5rem;
+  margin-top: 1rem;
+}
+.results li { margin-bottom: 0.6rem; }
+.results strong { font-size: 1.15rem; color: var(--green); }
+.results .def { color: var(--muted); }
