@@ -54,16 +54,19 @@ html, body {
 
 /* ---------- Filter chips (wrap, no horizontal scroll) ---------- */
 
+/* Four equal columns: all 8 chips sit in two even rows, with no lone chip wrapping. */
 .chips {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
   margin-bottom: 16px;
 }
 
 .chip {
   min-height: 44px;
-  padding: 8px 16px;
+  padding: 8px 4px;
+  white-space: nowrap;
+  font-size: 0.95rem;
   border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--white);
