@@ -1,0 +1,371 @@
+/* KIKIT: mobile-first, no frameworks. */
+
+:root {
+  --ink: #1d1436;
+  --paper: #fff8f0;
+  --white: #ffffff;
+  --pink: #ff4f7b;
+  --violet: #7b5cff;
+  --yellow: #ffe36e;
+  --mint: #2dd4bf;
+  --muted: #6b6485;
+  --radius: 18px;
+  --tap: 56px; /* minimum tap target height */
+}
+
+* { box-sizing: border-box; }
+
+/* Stops double-tap zoom on phones. Applies to the whole page and the sheet. */
+html, body, button, dialog {
+  touch-action: manipulation;
+}
+
+html, body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+[hidden] { display: none !important; }
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 16px 120px;
+  padding-top: max(16px, env(safe-area-inset-top));
+}
+
+/* ---------- Header ---------- */
+
+.top h1 {
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: 4px 0 14px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+/* ---------- Filter chips (wrap, no horizontal scroll) ---------- */
+
+/* Four equal columns: all 8 chips sit in two even rows, with no lone chip wrapping. */
+.chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 8px 4px;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* ---------- Official plan banner ---------- */
+
+.plan {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--yellow);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.plan-label {
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.plan-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.plan-emoji { font-size: 2rem; }
+
+.plan-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+/* ---------- Feed ---------- */
+
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.idea {
+  width: 100%;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.idea:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+.idea.is-official {
+  background: var(--mint);
+}
+
+.idea-emoji {
+  flex: 0 0 auto;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.idea-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.idea-title {
+  font-size: 1.1rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.idea-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge {
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--yellow);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.empty,
+.hint {
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty { margin: 32px 0; }
+
+.hint {
+  margin-top: 24px;
+  font-size: 0.9rem;
+}
+
+/* ---------- Pills (tag and group size) ---------- */
+
+.pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--white);
+}
+
+.pill.size { background: var(--paper); }
+
+.pill.tag[data-tag="Food"]     { background: #ffd1dc; }
+.pill.tag[data-tag="Outdoors"] { background: #c8f7c5; }
+.pill.tag[data-tag="Games"]    { background: #c9d6ff; }
+.pill.tag[data-tag="Creative"] { background: #ffe0a3; }
+.pill.tag[data-tag="Chill"]    { background: #e2d9ff; }
+.pill.tag[data-tag="Active"]   { background: #ffc9b0; }
+.pill.tag[data-tag="Family"]   { background: #b8f0ec; }
+
+/* ---------- Buttons ---------- */
+
+.btn,
+.ghost {
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn {
+  min-height: var(--tap);
+  padding: 0 20px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.btn.big {
+  width: 100%;
+  font-size: 1.1rem;
+}
+
+.btn.primary {
+  background: var(--pink);
+  color: var(--white);
+}
+
+.btn:disabled {
+  background: var(--mint);
+  color: var(--ink);
+  cursor: default;
+  box-shadow: none;
+}
+
+.ghost {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.ghost.small {
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+
+button:focus-visible,
+.chip:focus-visible,
+.idea:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+
+/* ---------- Info sheet (native <dialog>) ---------- */
+
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  margin: auto auto 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 24px 24px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.sheet::backdrop {
+  background: rgba(29, 20, 54, 0.45);
+}
+
+.sheet-body {
+  padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
+}
+
+.sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet-emoji { font-size: 3rem; line-height: 1; }
+
+.sheet h2 {
+  margin: 12px 0 8px;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sheet-desc {
+  margin: 14px 0 20px;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+/* ---------- Toast ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--white);
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--pink);
+  z-index: 10;
+}
+
+.toast-undo {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--white);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--white);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idea:active { transform: none; }
+}
