@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { IDEAS, TAGS, GROUP_SIZES } = require('../js/ideas.js');
 const { ALL_TAG, filterIdeas, findIdea } = require('../js/filter.js');
 const { createTapHandler } = require('../js/tap.js');
-const { createOfficialStore } = require('../js/storage.js');
+const { createOfficialStore, createSavedStore, createProfileStore } = require('../js/storage.js');
 
 // ---------- Data ----------
 
@@ -215,4 +215,70 @@ test('blocked storage does not throw; set and clear report false', () => {
   assert.equal(store.get(), null);
   assert.equal(store.set(IDEAS[0]), false);
   assert.equal(store.clear(), false);
+});
+
+// ---------- Saved list ----------
+
+test('saved list adds newest first, ignores duplicates, and removes', () => {
+  const saved = createSavedStore(memoryStorage(), IDEAS);
+  assert.deepEqual(saved.list(), []);
+  saved.add(IDEAS[0].id);
+  saved.add(IDEAS[1].id);
+  saved.add(IDEAS[0].id); // duplicate: no change
+  assert.deepEqual(saved.ids(), [IDEAS[1].id, IDEAS[0].id]);
+  assert.equal(saved.has(IDEAS[0].id), true);
+  saved.remove(IDEAS[1].id);
+  assert.deepEqual(saved.list(), [IDEAS[0]]);
+  assert.equal(saved.has(IDEAS[1].id), false);
+});
+
+test('saved list skips ids of ideas that no longer exist', () => {
+  const storage = memoryStorage();
+  storage.setItem('kikit.saved.v1', JSON.stringify(['gone', IDEAS[3].id]));
+  assert.deepEqual(createSavedStore(storage, IDEAS).list(), [IDEAS[3]]);
+});
+
+test('saved list recovers from corrupt data and can be cleared or restored', () => {
+  const storage = memoryStorage();
+  storage.setItem('kikit.saved.v1', '{oops');
+  const saved = createSavedStore(storage, IDEAS);
+  assert.deepEqual(saved.ids(), []);
+  saved.setIds([IDEAS[0].id, 42, IDEAS[1].id]);
+  assert.deepEqual(saved.ids(), [IDEAS[0].id, IDEAS[1].id]);
+  saved.clear();
+  assert.deepEqual(saved.ids(), []);
+});
+
+test('blocked storage does not throw for the saved list', () => {
+  const broken = {
+    getItem() { throw new Error('blocked'); },
+    setItem() { throw new Error('quota'); },
+    removeItem() { throw new Error('blocked'); },
+  };
+  const saved = createSavedStore(broken, IDEAS);
+  assert.deepEqual(saved.list(), []);
+  assert.equal(saved.add(IDEAS[0].id), false);
+  assert.equal(saved.clear(), false);
+});
+
+// ---------- Profile ----------
+
+test('profile name defaults to empty and round-trips', () => {
+  const storage = memoryStorage();
+  const profile = createProfileStore(storage);
+  assert.deepEqual(profile.get(), { name: '' });
+  profile.set({ name: '  Sam  ' });
+  assert.deepEqual(profile.get(), { name: 'Sam' });
+});
+
+test('profile name is capped in length', () => {
+  const profile = createProfileStore(memoryStorage());
+  profile.set({ name: 'x'.repeat(100) });
+  assert.equal(profile.get().name.length, 24);
+});
+
+test('corrupt profile data loads as an empty name', () => {
+  const storage = memoryStorage();
+  storage.setItem('kikit.profile.v1', '[[');
+  assert.deepEqual(createProfileStore(storage).get(), { name: '' });
 });

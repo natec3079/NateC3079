@@ -12,18 +12,49 @@
   <div class="app">
     <header class="top">
       <h1>KIKIT <span aria-hidden="true">⚡</span></h1>
-      <p class="tagline">what are we doing?? pick a vibe 👇</p>
+      <p class="tagline" id="tagline">what are we doing?? pick a vibe 👇</p>
     </header>
 
-    <nav class="chips" id="chips" aria-label="Filter ideas by vibe"></nav>
-
     <main>
-      <section id="plan" class="plan" aria-live="polite" hidden></section>
-      <ul id="feed" class="feed" aria-label="Ideas"></ul>
-      <p id="empty" class="empty" hidden>nothing here yet 🫠 try another vibe</p>
-      <p class="hint">tap for details · double tap to lock it in 🔒</p>
+      <!-- Feed tab -->
+      <section id="view-feed" class="view" aria-label="Feed">
+        <nav class="chips" id="chips" aria-label="Filter ideas by vibe"></nav>
+        <section id="plan" class="plan" aria-live="polite" hidden></section>
+        <ul id="feed" class="feed" aria-label="Ideas"></ul>
+        <p id="empty" class="empty" hidden>nothing here yet 🫠 try another vibe</p>
+        <p class="hint">tap for details · double tap to lock it in 🔒</p>
+      </section>
+
+      <!-- Saved tab -->
+      <section id="view-saved" class="view" aria-label="Saved" hidden>
+        <h2 class="view-title">🔖 Saved for later</h2>
+        <ul id="saved-list" class="feed" aria-label="Saved ideas"></ul>
+        <p id="saved-empty" class="empty" hidden>nothing saved yet 👀 tap an idea, then hit Save</p>
+      </section>
+
+      <!-- Profile tab -->
+      <section id="view-profile" class="view" aria-label="Profile" hidden>
+        <h2 class="view-title">👤 Profile</h2>
+        <form id="profile-form" class="profile-form">
+          <label for="profile-name">Your name</label>
+          <input id="profile-name" type="text" maxlength="24" autocomplete="nickname" placeholder="e.g. Nate">
+          <button class="btn primary wide" type="submit">Save name</button>
+        </form>
+        <ul class="profile-stats">
+          <li id="stat-plan"></li>
+          <li id="stat-saved"></li>
+        </ul>
+        <button id="clear-saved" class="btn ghost-wide" type="button">Clear saved list</button>
+        <p class="hint">Everything stays on this device. No accounts.</p>
+      </section>
     </main>
   </div>
+
+  <nav class="tabs" aria-label="Main">
+    <button class="tab" type="button" data-view="feed">🏠 Feed</button>
+    <button class="tab" type="button" data-view="saved">🔖 <span id="saved-count">Saved</span></button>
+    <button class="tab" type="button" data-view="profile">👤 Profile</button>
+  </nav>
 
   <dialog id="info" class="sheet" aria-labelledby="info-title">
     <div class="sheet-body">
@@ -38,6 +69,7 @@
       </div>
       <p id="info-desc" class="sheet-desc"></p>
       <button id="info-official" class="btn primary big" type="button">Make it official 🔒</button>
+      <button id="info-save" class="btn ghost-wide" type="button">Save for later 🔖</button>
     </div>
   </dialog>
 

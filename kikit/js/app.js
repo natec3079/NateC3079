@@ -1,13 +1,22 @@
-// Browser wiring: renders the feed, plan banner, filter chips, info sheet and toast.
-// All logic lives in the other modules; this file only connects them to the DOM.
+// Browser wiring: tabs, feed, plan banner, saved list, profile, info sheet and toast.
+// Logic lives in the other modules; this file connects them to the DOM.
 (function () {
   const K = window.KIKIT;
   const IDEAS = K.IDEAS;
   const DOUBLE_TAP_MS = 300; // how long to wait to tell a single tap from a double
   const TOAST_MS = 3500;
+  const VIEWS = ['feed', 'saved', 'profile'];
 
-  const store = K.createOfficialStore(window.localStorage, IDEAS);
-  const state = { tag: K.ALL_TAG, official: store.get() };
+  const officialStore = K.createOfficialStore(window.localStorage, IDEAS);
+  const savedStore = K.createSavedStore(window.localStorage, IDEAS);
+  const profileStore = K.createProfileStore(window.localStorage);
+
+  const state = {
+    tag: K.ALL_TAG,
+    official: officialStore.get(),
+    saved: savedStore.list(),
+    profile: profileStore.get(),
+  };
 
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -15,6 +24,8 @@
     plan: $('plan'),
     feed: $('feed'),
     empty: $('empty'),
+    savedList: $('saved-list'),
+    savedEmpty: $('saved-empty'),
     info: $('info'),
     toast: $('toast'),
   };
@@ -27,20 +38,65 @@
     return node;
   }
 
-  // ---------- Official plan ----------
+  const isOfficial = (idea) => Boolean(state.official && state.official.id === idea.id);
+  const isSaved = (idea) => state.saved.some((saved) => saved.id === idea.id);
 
-  // Sets the official plan (or clears it with null) and re-renders.
-  function applyOfficial(idea) {
-    if (idea) store.set(idea);
-    else store.clear();
-    state.official = idea;
+  // Re-reads storage-backed state and redraws everything that depends on it.
+  function refreshSaved() {
+    state.saved = savedStore.list();
+  }
+
+  function renderAll() {
+    renderTagline();
     renderPlan();
     renderFeed();
+    renderSaved();
+    renderTabCounts();
+    renderProfileStats();
+  }
+
+  // ---------- Tabs ----------
+
+  function showView(name) {
+    VIEWS.forEach((view) => {
+      $(`view-${view}`).hidden = view !== name;
+    });
+    document.querySelectorAll('.tab').forEach((tab) => {
+      const active = tab.dataset.view === name;
+      if (active) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+    if (name === 'profile') $('profile-name').value = state.profile.name;
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('.tab').forEach((tab) => {
+    tab.addEventListener('click', () => showView(tab.dataset.view));
+  });
+
+  function renderTabCounts() {
+    $('saved-count').textContent = state.saved.length ? `Saved (${state.saved.length})` : 'Saved';
+  }
+
+  function renderTagline() {
+    $('tagline').textContent = state.profile.name
+      ? `hey ${state.profile.name} 👋 what are we doing??`
+      : 'what are we doing?? pick a vibe 👇';
+  }
+
+  // ---------- Official plan ----------
+
+  // Sets the official plan (or clears it with null) and redraws.
+  function applyOfficial(idea) {
+    if (idea) officialStore.set(idea);
+    else officialStore.clear();
+    state.official = idea;
+    renderAll();
   }
 
   function makeOfficial(idea) {
     if (!idea) return;
-    if (state.official && state.official.id === idea.id) {
+    if (isOfficial(idea)) {
       showToast(`${idea.title} is already the plan 😎`);
       return;
     }
@@ -83,6 +139,65 @@
     return btn;
   }
 
+  // ---------- Saved list ----------
+
+  function toggleSaved(idea) {
+    if (isSaved(idea)) {
+      savedStore.remove(idea.id);
+      refreshSaved();
+      renderAll();
+      showToast(`Removed ${idea.title}`);
+    } else {
+      savedStore.add(idea.id);
+      refreshSaved();
+      renderAll();
+      showToast(`🔖 Saved: ${idea.title}`);
+    }
+    refreshSheetButtons();
+  }
+
+  function clearSaved() {
+    const prev = savedStore.ids();
+    if (!prev.length) {
+      showToast('Nothing to clear yet');
+      return;
+    }
+    savedStore.clear();
+    refreshSaved();
+    renderAll();
+    showToast('Saved list cleared 🧹', () => {
+      savedStore.setIds(prev);
+      refreshSaved();
+      renderAll();
+      showToast('Saved list restored 🙌');
+    });
+  }
+
+  function renderSaved() {
+    els.savedList.replaceChildren(...state.saved.map(ideaItem));
+    els.savedEmpty.hidden = state.saved.length > 0;
+  }
+
+  function renderProfileStats() {
+    $('stat-plan').textContent = state.official
+      ? `🏆 Plan: ${state.official.emoji} ${state.official.title}`
+      : '🏆 No plan yet';
+    $('stat-saved').textContent = `🔖 Saved: ${state.saved.length}`;
+  }
+
+  $('clear-saved').addEventListener('click', clearSaved);
+
+  // ---------- Profile ----------
+
+  $('profile-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    profileStore.set({ name: $('profile-name').value });
+    state.profile = profileStore.get();
+    $('profile-name').value = state.profile.name;
+    renderAll();
+    showToast(state.profile.name ? `Hey ${state.profile.name} 👋` : 'Name cleared');
+  });
+
   // ---------- Filter chips ----------
 
   function renderChips() {
@@ -108,11 +223,11 @@
     els.empty.hidden = ideas.length > 0;
   }
 
+  // Used by both the feed and the saved list.
   function ideaItem(idea) {
-    const isOfficial = Boolean(state.official && state.official.id === idea.id);
     const li = el('li');
     // A real <button> gives keyboard support and a large tap target.
-    const btn = el('button', 'idea' + (isOfficial ? ' is-official' : ''));
+    const btn = el('button', 'idea' + (isOfficial(idea) ? ' is-official' : ''));
     btn.type = 'button';
     btn.dataset.id = idea.id;
 
@@ -125,7 +240,7 @@
     body.append(el('span', 'idea-title', idea.title), meta);
 
     btn.append(el('span', 'idea-emoji', idea.emoji), body);
-    if (isOfficial) btn.append(el('span', 'badge', '✅ plan'));
+    if (isOfficial(idea)) btn.append(el('span', 'badge', '✅ plan'));
     li.append(btn);
     return li;
   }
@@ -142,13 +257,19 @@
     setPill($('info-tag'), 'tag', idea.tag);
     setPill($('info-size'), 'size', K.GROUP_SIZES[idea.groupSize]);
     $('info-desc').textContent = idea.description;
-
-    const isOfficial = Boolean(state.official && state.official.id === idea.id);
-    const btn = $('info-official');
-    btn.textContent = isOfficial ? 'Already the plan ✅' : 'Make it official 🔒';
-    btn.disabled = isOfficial;
-
+    refreshSheetButtons();
     els.info.showModal();
+  }
+
+  // Updates the sheet's two buttons to match the idea's current state.
+  function refreshSheetButtons() {
+    if (!infoIdea) return;
+    const official = $('info-official');
+    official.textContent = isOfficial(infoIdea) ? 'Already the plan ✅' : 'Make it official 🔒';
+    official.disabled = isOfficial(infoIdea);
+
+    const save = $('info-save');
+    save.textContent = isSaved(infoIdea) ? 'Remove from saved ✕' : 'Save for later 🔖';
   }
 
   function setPill(node, kind, text) {
@@ -163,8 +284,11 @@
     els.info.close();
     makeOfficial(idea);
   });
+  $('info-save').addEventListener('click', () => {
+    if (infoIdea) toggleSaved(infoIdea);
+  });
   $('info-close').addEventListener('click', () => els.info.close());
-  // Close on a tap outside the sheet (the backdrop area of the dialog element).
+  // Close on a tap on the backdrop (clicks on the dialog itself, outside the content).
   els.info.addEventListener('click', (e) => {
     if (e.target === els.info) els.info.close();
   });
@@ -195,7 +319,7 @@
     els.toast.hidden = true;
   }
 
-  // ---------- Tap handling ----------
+  // ---------- Tap handling (feed and saved list) ----------
 
   const taps = K.createTapHandler({
     delayMs: DOUBLE_TAP_MS,
@@ -203,7 +327,7 @@
     onDouble: (id) => makeOfficial(K.findIdea(IDEAS, id)),
   });
 
-  els.feed.addEventListener('click', (e) => {
+  document.querySelector('main').addEventListener('click', (e) => {
     const btn = e.target.closest('.idea');
     if (btn) taps.tap(btn.dataset.id);
   });
@@ -211,6 +335,6 @@
   // ---------- Start ----------
 
   renderChips();
-  renderPlan();
-  renderFeed();
+  renderAll();
+  showView('feed');
 })();

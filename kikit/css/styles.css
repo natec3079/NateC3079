@@ -369,3 +369,108 @@ button:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .idea:active { transform: none; }
 }
+
+/* ---------- Bottom tab bar ---------- */
+
+.tabs {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+  z-index: 5;
+}
+
+.tab {
+  min-height: 52px;
+  padding: 6px 4px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tab {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab[aria-current="page"] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* ---------- Views and profile ---------- */
+
+.view-title {
+  margin: 4px 0 14px;
+  font-size: 1.5rem;
+  font-weight: 900;
+}
+
+.profile-form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.profile-form label {
+  font-weight: 800;
+}
+
+.profile-form input {
+  min-height: 52px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+}
+
+.btn.wide,
+.ghost-wide {
+  width: 100%;
+}
+
+.ghost-wide {
+  min-height: var(--tap);
+  margin-top: 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.profile-stats {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.profile-stats li {
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--white);
+}

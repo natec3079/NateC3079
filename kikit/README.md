@@ -12,6 +12,8 @@ Plain HTML, CSS and vanilla JS. No frameworks, no build step, no accounts, no ex
 - **Tap once:** opens an info sheet with the description, group size and tag.
 - **Double tap:** makes the idea "official" (the chosen plan). A toast confirms it, with an Undo button.
 - **Make it official 🔒:** same as double tap, but in the info sheet. Use this if double tap doesn't land.
+- **Tabs:** Feed (the ideas), Saved (ideas you want to keep for later), and Profile (a display name and a clear-saved button).
+- **Save for later:** the info sheet has a Save button. Saved ideas appear in the Saved tab.
 - **The plan:** the official idea sits at the top of the feed. It is saved in `localStorage` until you clear it.
 - **Double-tap zoom** is turned off with `touch-action: manipulation`. Pinch zoom still works.
 
@@ -68,13 +70,13 @@ To add a tag, add it to `TAGS` in `js/ideas.js`, then add its colour in `css/sty
 
 ```
 kikit/
-├── index.html          # page skeleton (feed, chips, info sheet, toast)
+├── index.html          # page skeleton (tabs, feed, saved, profile, info sheet, toast)
 ├── css/styles.css      # mobile-first styles
 ├── js/
 │   ├── ideas.js        # DATA: TAGS, GROUP_SIZES, IDEAS
 │   ├── filter.js       # filterIdeas, findIdea (pure)
 │   ├── tap.js          # createTapHandler: single vs double tap (pure, injectable timers)
-│   ├── storage.js      # createOfficialStore: saves the plan id in localStorage
+│   ├── storage.js      # official plan, saved list and profile stores (localStorage)
 │   └── app.js          # DOM wiring: renders everything and connects the modules
 ├── tests/kikit.test.js
 └── package.json        # only holds the "test" script
@@ -92,7 +94,7 @@ The modules work in two places. In the browser they attach to `window.KIKIT`. In
 
 ## Storage
 
-- Key: `kikit.official.v1` in `localStorage`.
+- Keys in `localStorage`: `kikit.official.v1` (the plan), `kikit.saved.v1` (saved ids, newest first), `kikit.profile.v1` (display name).
 - Value: `{"id": "<idea id>", "setAt": <timestamp>}`. Only the id is stored, so ideas are always read from `ideas.js`.
 - If an id no longer exists in `ideas.js`, the plan is treated as empty.
 - To reset manually: `localStorage.removeItem('kikit.official.v1')` in the console.
