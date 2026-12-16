@@ -7,8 +7,8 @@ Plain HTML, CSS and vanilla JS. No frameworks, no build step, no accounts, no ex
 
 ## How it works
 
-- **Feed:** a vertical list of ideas, each with an emoji, title, tag and group size (Solo, Pair, Group or Family).
-- **Filter:** tag chips at the top (All, Food, Outdoors, Games, Creative, Chill, Active, Family).
+- **Feed:** a vertical list of ideas, each with an emoji, title, tag and group size (Solo, Pair or Group).
+- **Filter:** tag chips at the top (All, Food, Outdoors, Games, Creative, Chill, Active, Late Night).
 - **Tap once:** opens an info sheet with the description, group size and tag.
 - **Double tap:** makes the idea "official" (the chosen plan). A toast confirms it, with an Undo button.
 - **Make it official 🔒:** same as double tap, but in the info sheet. Use this if double tap doesn't land.
@@ -55,7 +55,7 @@ All ideas live in `js/ideas.js`. Add an object to the `IDEAS` array:
   title: 'Stargazing',       // short
   description: 'Blankets, hot cocoa, and a sky-map app.', // one or two sentences
   tag: 'Chill',              // must be one of TAGS
-  groupSize: 'pair',         // must be a key of GROUP_SIZES: solo, pair, group, family
+  groupSize: 'pair',         // must be a key of GROUP_SIZES: solo, pair, group
 },
 ```
 
